@@ -1,6 +1,6 @@
 import os
 import sys
-from typing import Iterable
+from collections.abc import Iterable
 
 from jinja2 import Environment, FileSystemLoader, Template, exceptions
 
@@ -25,6 +25,13 @@ def up_or_title(pvd: str, s: str) -> str:
     return s.title()
 
 
+def aliases_for(pvd: str, typ: str) -> dict:
+    aliases = cfg.ALIASES.get(pvd, {})
+    if all(isinstance(alias, str) for alias in aliases.values()):
+        return aliases
+    return aliases.get(typ, {})
+
+
 def gen_classes(pvd: str, typ: str, paths: Iterable[str]) -> str:
     """Generate all service node classes based on resources paths with class templates."""
     tmpl = load_tmpl(cfg.TMPL_MODULE)
@@ -37,7 +44,7 @@ def gen_classes(pvd: str, typ: str, paths: Iterable[str]) -> str:
         return {"name": name, "icon": path}
 
     metas = map(_gen_class_meta, paths)
-    aliases = cfg.ALIASES[pvd][typ] if typ in cfg.ALIASES[pvd] else {}
+    aliases = aliases_for(pvd, typ)
     return tmpl.render(pvd=pvd, typ=typ, metas=metas, aliases=aliases)
 
 
@@ -58,10 +65,11 @@ def gen_apidoc(pvd: str, typ_paths: dict) -> str:
     typ_classes = {}
     for typ, (paths, resource_root) in sorted(typ_paths.items()):
         typ_classes[typ] = []
+        aliases = aliases_for(pvd, typ)
         for path in paths:
             name = _gen_class_name(path)
             resource_path = os.path.join(resource_root, path)
-            alias = cfg.ALIASES[pvd].get(typ, {}).get(name)
+            alias = aliases.get(name)
             typ_classes[typ].append(
                 {"name": name, "alias": alias, "resource_path": resource_path})
     return tmpl.render(pvd=pvd, typ_classes=typ_classes)
