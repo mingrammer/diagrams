@@ -322,10 +322,20 @@ class Cluster:
             raise ValueError(f'"{direction}" is not a valid direction')
         self.dot.graph_attr["rankdir"] = direction
 
-        # Set cluster depth for distinguishing the background color
         self.depth = self._parent.depth + 1 if self._parent else 0
+        # Only ancestors with a background advance the theme palette.
+        self._color_depth = 0
+        if self._parent:
+            self._color_depth = self._parent._color_depth
+            parent_bgcolor = self._parent.dot.graph_attr.get("bgcolor")
+            if (
+                parent_bgcolor
+                and isinstance(parent_bgcolor, str)
+                and parent_bgcolor.lower() not in ("transparent", "none")
+            ):
+                self._color_depth += 1
         bgcolors = theme_config["bgcolor"]
-        coloridx = self.depth % len(bgcolors)
+        coloridx = self._color_depth % len(bgcolors)
         self.dot.graph_attr["bgcolor"] = bgcolors[coloridx]
 
         # Merge passed in attributes
