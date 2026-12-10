@@ -219,6 +219,7 @@ class Diagram:
 
         self.show = show
         self.autolabel = autolabel
+        self._cluster_names = set()
 
     def __str__(self) -> str:
         return str(self.dot)
@@ -256,6 +257,20 @@ class Diagram:
     def subgraph(self, dot: Digraph) -> None:
         """Create a subgraph for clustering"""
         self.dot.subgraph(dot)
+
+    def _cluster_name(self, label: str) -> str:
+        """Return a subgraph name for a cluster that no other cluster uses.
+
+        Graphviz treats subgraphs with the same name as one subgraph, so two
+        clusters with the same label would be drawn as a single cluster.
+        """
+        name = base = "cluster_" + label
+        suffix = 1
+        while name in self._cluster_names:
+            name = f"{base}_{suffix}"
+            suffix += 1
+        self._cluster_names.add(name)
+        return name
 
     def render(self) -> None:
         if isinstance(self.outformat, list):
@@ -297,12 +312,12 @@ class Cluster:
         if graph_attr is None:
             graph_attr = {}
         self.label = label
-        self.name = "cluster_" + self.label
 
         # Node must belong to a diagram.
         self._diagram = getdiagram()
         if self._diagram is None:
             raise EnvironmentError("Global diagrams context not set up")
+        self.name = self._diagram._cluster_name(self.label)
         self._parent = getcluster()
 
         # Get theme configuration from the diagram
