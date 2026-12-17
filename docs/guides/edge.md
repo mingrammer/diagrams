@@ -127,7 +127,7 @@ Yet another option is to set the graph_attr dictionary key "concentrate" to "tru
 Note the following restrictions:
 
 1.  the Edge must end at the same headport
-2.  This only works when the "splines" graph_attr key is set to the value "spline". It has no effect when the value was set to "ortho", which is the default for the diagrams library.
+2.  This only works when the "splines" graph_attr key is set to the value "spline". It has no effect when the value was set to "ortho". The diagrams library uses "spline" by default.
 3. this will only work with the "dot" layout engine, which is the default for the diagrams library.
 
 For more information see:
