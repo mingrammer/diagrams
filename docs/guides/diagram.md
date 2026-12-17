@@ -84,6 +84,32 @@ with Diagram("Simple Diagram", show=False):
     EC2("web")
 ```
 
+You can choose how edges are routed with the `curvestyle` parameter. The default is **spline**.
+
+> Allowed styles are: ortho, curved, spline, and polyline
+
+```python
+from diagrams import Diagram
+from diagrams.aws.compute import EC2
+from diagrams.aws.database import RDS
+
+with Diagram("Simple Diagram", curvestyle="ortho"):
+    EC2("web") >> RDS("userdb")
+```
+
+You can change the cluster and edge colors with the `theme` parameter. The default is **neutral**.
+
+> Allowed themes are: neutral, pastel, blues, greens, and orange
+
+```python
+from diagrams import Cluster, Diagram
+from diagrams.aws.compute import EC2
+
+with Diagram("Simple Diagram", theme="pastel"):
+    with Cluster("Workers"):
+        EC2("worker")
+```
+
 Diagrams also allow custom Graphviz dot attributes options.
 
 > `graph_attr`, `node_attr` and `edge_attr` are supported. Here is a [reference link](https://www.graphviz.org/doc/info/attrs.html).
