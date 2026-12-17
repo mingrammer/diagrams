@@ -25,7 +25,10 @@ def run() -> int:
 
     for path in args.paths:
         with open(path, encoding='utf-8') as f:
-            exec(f.read())
+            code = compile(f.read(), path, "exec")
+        # Run each file like `python <path>`: in its own module-level namespace,
+        # so functions it defines can see its imports.
+        exec(code, {"__name__": "__main__", "__file__": path})
 
     return 0
 

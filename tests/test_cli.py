@@ -1,4 +1,5 @@
 import os
+import tempfile
 import unittest
 from io import StringIO
 from unittest.mock import mock_open, patch
@@ -74,6 +75,36 @@ with Diagram("test_2", show=False, direction="TB"):
             os.remove("test_2.png")
         except FileNotFoundError:
             pass
+
+    def test_run_script_with_helper_function_and_main_guard(self):
+        # The script must behave as it does under `python <path>`: its functions
+        # see its own imports, and `__name__` is "__main__".
+        with tempfile.TemporaryDirectory() as tmpdir:
+            script = os.path.join(tmpdir, "helper_script.py")
+            output = os.path.join(tmpdir, "helper")
+            with open(script, "w") as f:
+                f.write(
+                    f"""
+from diagrams import Diagram
+from diagrams.aws.compute import EC2
+
+
+def make_worker(label):
+    return EC2(label)
+
+
+def main():
+    with Diagram("helper", filename={output!r}, outformat="dot", show=False):
+        make_worker("w1") >> make_worker("w2")
+
+
+if __name__ == "__main__":
+    main()
+"""
+                )
+            with patch("sys.argv", ["diagrams", script]):
+                self.assertEqual(run(), 0)
+            self.assertTrue(os.path.exists(output + ".dot"))
 
     def test_run_with_no_arguments(self):
         with patch("sys.argv", ["diagrams"]):
