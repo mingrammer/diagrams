@@ -215,6 +215,23 @@ class ClusterTest(unittest.TestCase):
                 self.assertEqual(c1, getcluster())
             self.assertIsNone(getcluster())
 
+    def test_clusters_with_same_label(self):
+        # Graphviz merges subgraphs that share a name, so each cluster needs its own.
+        with Diagram(name=os.path.join(self.name, "clusters_with_same_label"), show=False):
+            with Cluster("worker") as c1:
+                Node("node1")
+            with Cluster("worker") as c2:
+                Node("node2")
+            with Cluster("worker_1") as c3:
+                Node("node3")
+            with Cluster() as c4:
+                with Cluster() as c5:
+                    Node("node4")
+        self.assertEqual(c1.name, "cluster_worker")
+        self.assertEqual(c4.name, "cluster_cluster")
+        names = [c1.name, c2.name, c3.name, c4.name, c5.name]
+        self.assertEqual(len(set(names)), len(names))
+
     def test_node_not_in_diagram(self):
         # Node must be belong to a diagrams.
         with self.assertRaises(EnvironmentError):
