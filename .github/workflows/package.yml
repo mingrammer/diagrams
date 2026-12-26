@@ -98,6 +98,10 @@ jobs:
             || { echo "::error::rendered diagram is ${size} bytes; icons did not load (issue #1099)"; exit 1; }
 
       - name: pipx install of the wheel must provide a working console script
+        # pipx refuses to install into the runner's shared /opt/pipx.
+        env:
+          PIPX_HOME: ${{ runner.temp }}/pipx
+          PIPX_BIN_DIR: ${{ runner.temp }}/pipx-bin
         run: |
           set -euo pipefail
           python -m pip install --upgrade pipx
