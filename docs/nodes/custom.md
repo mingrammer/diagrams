@@ -5,6 +5,10 @@ title: Custom
 
 ## Custom with local icons
 
+When saving a diagram to a file, Graphviz resolves relative icon paths from the output directory by default.
+For example, with `filename="img/diagram"`, use `Custom("Logo", "logo.png")` for the file `img/logo.png`.
+Use an absolute icon path to keep it independent of the output directory.
+
 For this example we use the following architecture:
 
 ```
