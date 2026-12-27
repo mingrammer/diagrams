@@ -144,6 +144,7 @@ class Diagram:
         graph_attr: Optional[dict] = None,
         node_attr: Optional[dict] = None,
         edge_attr: Optional[dict] = None,
+        quiet: bool = False,
     ):
         """Diagram represents a global diagrams context.
 
@@ -160,6 +161,7 @@ class Diagram:
         :param node_attr: Provide node_attr dot config attributes.
         :param edge_attr: Provide edge_attr dot config attributes.
         :param strict: Rendering should merge multi-edges.
+        :param quiet: Suppress Graphviz warnings when displaying the diagram in a notebook.
         """
         if graph_attr is None:
             graph_attr = {}
@@ -218,6 +220,7 @@ class Diagram:
         self.dot.edge_attr.update(edge_attr)
 
         self.show = show
+        self.quiet = quiet
         self.autolabel = autolabel
 
     def __str__(self) -> str:
@@ -234,7 +237,7 @@ class Diagram:
         setdiagram(None)
 
     def _repr_png_(self):
-        return self.dot.pipe(format="png")
+        return self.dot.pipe(format="png", quiet=self.quiet)
 
     def _validate_direction(self, direction: str) -> bool:
         return direction.upper() in self.__directions

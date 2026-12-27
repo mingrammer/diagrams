@@ -2,6 +2,7 @@ import os
 import pathlib
 import shutil
 import unittest
+from unittest.mock import patch
 
 from diagrams import Cluster, Diagram, Edge, Node, getcluster, getdiagram, setcluster, setdiagram
 
@@ -22,6 +23,12 @@ class DiagramTest(unittest.TestCase):
                 os.remove(self.name + ".png")
             except FileNotFoundError:
                 pass
+
+    def test_notebook_png_warnings(self):
+        for diagram, quiet in ((Diagram(), False), (Diagram(quiet=True), True)):
+            with patch.object(diagram.dot, "pipe") as pipe:
+                self.assertIs(diagram._repr_png_(), pipe.return_value)
+                pipe.assert_called_once_with(format="png", quiet=quiet)
 
     def test_validate_direction(self):
         # Normal directions.
