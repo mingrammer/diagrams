@@ -1,6 +1,6 @@
 # Changelogs
 
-## Unreleased
+## 0.26.0
 
 ### Deprecated
 
