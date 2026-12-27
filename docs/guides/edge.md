@@ -122,21 +122,11 @@ diag
 
 ## Merged Edges
 
-Yet another option is to set the graph_attr dictionary key "concentrate" to "true".
+For diagrams with clusters or several edges entering a shared node, avoid `graph_attr={"splines": "ortho"}`. Graphviz's `dot` router can send edges through cluster boundaries, misplace arrowheads and leave converging edges separate even with `concentrate` enabled. See [cluster routing](https://gitlab.com/graphviz/graphviz/-/issues/1415), [port clipping](https://gitlab.com/graphviz/graphviz/-/issues/1856) and [edge concentration](https://gitlab.com/graphviz/graphviz/-/issues/1880).
 
-Note the following restrictions:
+Start with `splines="spline"`, the default in Diagrams. Set [`concentrate`](https://graphviz.org/docs/attrs/concentrate/) to `true` to let `dot` merge parallel edges and share parts of compatible routes. Edges entering different ports can stay separate.
 
-1.  the Edge must end at the same headport
-2.  This only works when the "splines" graph_attr key is set to the value "spline". It has no effect when the value was set to "ortho", which is the default for the diagrams library.
-3. this will only work with the "dot" layout engine, which is the default for the diagrams library.
-
-For more information see:
-
-  https://graphviz.gitlab.io/doc/info/attrs.html#d:concentrate
-
-  https://www.graphviz.org/pdf/dotguide.pdf Section 3.3 Concentrators
-
-
+Set [`compound`](https://graphviz.org/docs/attrs/compound/) to `true` to allow explicit clipping at cluster boundaries. For example, `Edge(lhead="cluster_Monitoring")` ends at the boundary of `Cluster("Monitoring")` when the target node is inside it. Use `ltail` for the source cluster.
 
 ```python
 from diagrams import Cluster, Diagram, Edge, Node
@@ -152,6 +142,7 @@ from diagrams.onprem.queue import Kafka
 graph_attr = {
     "concentrate": "true",
     "splines": "spline",
+    "compound": "true",
 }
 
 edge_attr = {

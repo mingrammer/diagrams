@@ -1,3 +1,4 @@
+import ast
 import os
 import pathlib
 import shutil
@@ -32,6 +33,24 @@ class DiagramTest(unittest.TestCase):
         for dir in ("BR", "TL", "Unknown"):
             with self.assertRaises(ValueError):
                 Diagram(direction=dir)
+
+    def test_edge_guide_merged_edges(self):
+        guide = pathlib.Path(__file__).resolve().parents[1] / "docs/guides/edge.md"
+        if not guide.exists():
+            self.skipTest("The source distribution omits the guides")
+
+        section = guide.read_text(encoding="utf-8").split("## Merged Edges", 1)[1]
+        example = section.split("```python", 1)[1].split("```", 1)[0]
+        attrs = next(
+            ast.literal_eval(stmt.value)
+            for stmt in ast.parse(example).body
+            if isinstance(stmt, ast.Assign) and stmt.targets[0].id == "graph_attr"
+        )
+        self.assertEqual(Diagram().dot.graph_attr["splines"], "spline")
+        diagram = Diagram(graph_attr=attrs)
+        self.assertEqual(diagram.dot.graph_attr["splines"], "spline")
+        self.assertEqual(diagram.dot.graph_attr["concentrate"], "true")
+        self.assertEqual(diagram.dot.graph_attr["compound"], "true")
 
     def test_validate_curvestyle(self):
         # Normal curvestyles.
