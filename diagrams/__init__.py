@@ -2,6 +2,7 @@ import contextvars
 import importlib.metadata
 import os
 import uuid
+from copy import copy
 from pathlib import Path
 from typing import Dict, List, Optional, Union
 
@@ -429,6 +430,7 @@ class Node:
         elif isinstance(other, Node):
             return self.connect(other, Edge(self))
         else:
+            other = copy(other)
             other.node = self
             return other
 
@@ -450,6 +452,7 @@ class Node:
         elif isinstance(other, Node):
             return self.connect(other, Edge(self, forward=True))
         else:
+            other = copy(other)
             other.forward = True
             other.node = self
             return other
@@ -463,6 +466,7 @@ class Node:
         elif isinstance(other, Node):
             return self.connect(other, Edge(self, reverse=True))
         else:
+            other = copy(other)
             other.reverse = True
             return other.connect(self)
 
