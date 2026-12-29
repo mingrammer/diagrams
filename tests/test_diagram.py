@@ -215,6 +215,25 @@ class ClusterTest(unittest.TestCase):
                 self.assertEqual(c1, getcluster())
             self.assertIsNone(getcluster())
 
+    def test_transparent_clusters_do_not_advance_theme_colors(self):
+        setdiagram(Diagram(show=False, theme="blues"))
+        root_color = Cluster("reference").dot.graph_attr["bgcolor"]
+        with Cluster("custom", graph_attr={"bgcolor": "red"}):
+            child_color = Cluster("reference child").dot.graph_attr["bgcolor"]
+        self.assertNotEqual(root_color, child_color)
+
+        with Cluster("wrapper", graph_attr={"bgcolor": ""}):
+            with Cluster("first visible") as first:
+                self.assertEqual(first.dot.graph_attr["bgcolor"], root_color)
+                for bgcolor in ("transparent", "none", None):
+                    with self.subTest(bgcolor=bgcolor):
+                        with Cluster("inner wrapper", graph_attr={"bgcolor": bgcolor}):
+                            child = Cluster("second visible")
+                            self.assertEqual(child.dot.graph_attr["bgcolor"], child_color)
+                            self.assertEqual(child.depth, 3)
+                sibling = Cluster("sibling")
+                self.assertEqual(sibling.dot.graph_attr["bgcolor"], child_color)
+
     def test_node_not_in_diagram(self):
         # Node must be belong to a diagrams.
         with self.assertRaises(EnvironmentError):
