@@ -267,6 +267,21 @@ class EdgeTest(unittest.TestCase):
             node2 = Node("node2")
             self.assertEqual(node1 - Edge(color="red") - node2, node2)
 
+    def test_reused_edge_matches_fresh_edges(self):
+        def draw(make_edge):
+            diagram = Diagram(show=False)
+            setdiagram(diagram)
+            a, b, c = Node(nodeid="a"), Node(nodeid="b"), Node(nodeid="c")
+            a >> make_edge() >> b >> make_edge() >> c
+            a << make_edge() << b << make_edge() << c
+            a - make_edge() - c
+            a >> make_edge() >> [b, c]
+            [a >> make_edge(), b >> make_edge()] >> c
+            return str(diagram)
+
+        shared = Edge(color="red")
+        self.assertEqual(draw(lambda: shared), draw(lambda: Edge(color="red")))
+
     def test_node_to_nodes(self):
         with Diagram(name=os.path.join(self.name, "node_to_nodes"), show=False):
             with Cluster():
