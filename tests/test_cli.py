@@ -1,4 +1,5 @@
 import os
+import tempfile
 import unittest
 from io import StringIO
 from unittest.mock import mock_open, patch
@@ -93,3 +94,31 @@ with Diagram("test_2", show=False, direction="TB"):
             with patch("sys.argv", ["diagrams", self.test_file]):
                 with self.assertRaises(SyntaxError):
                     run()
+
+    def test_run_guarded_script_as_main(self):
+        """A script wrapped in `if __name__ == "__main__"` must run, with its own __file__.
+
+        exec()ing the source into cli.py's globals gave the script
+        `__name__ == "diagrams.cli"` and `__file__` pointing at cli.py, so guarded
+        scripts silently did nothing and scripts resolving data relative to
+        `__file__` looked in the wrong directory.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            script = os.path.join(tmp, "diagram.py")
+            marker = os.path.join(tmp, "marker.txt")
+            with open(script, "w", encoding="utf-8") as f:
+                f.write(
+                    "import os\n"
+                    "\n"
+                    "def tag(text):\n"
+                    '    return text + ":ok"\n'
+                    "\n"
+                    'if __name__ == "__main__":\n'
+                    f'    with open({marker!r}, "w", encoding="utf-8") as f:\n'
+                    "        f.write(tag(os.path.basename(__file__)))\n"
+                )
+            with patch("sys.argv", ["diagrams", script]):
+                exit_code = run()
+            self.assertEqual(exit_code, 0)
+            with open(marker, encoding="utf-8") as f:
+                self.assertEqual(f.read(), "diagram.py:ok")
